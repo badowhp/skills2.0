@@ -1,0 +1,35 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permissions": [
+    { "action": "edit", "resource": "*", "effect": "allow" },
+    { "action": "shell", "resource": "*", "effect": "ask" },
+    { "action": "atlassian_ro_*", "resource": "*", "effect": "deny" },
+    { "action": "atlassian_ro_getAccessibleAtlassianResources", "resource": "*", "effect": "allow" },
+    { "action": "atlassian_ro_getJiraIssue", "resource": "*", "effect": "allow" },
+    { "action": "atlassian_ro_searchJiraIssuesUsingJql", "resource": "*", "effect": "allow" },
+    { "action": "atlassian_ro_getConfluenceContent", "resource": "*", "effect": "allow" },
+    { "action": "atlassian_ro_searchConfluence", "resource": "*", "effect": "allow" }
+  ],
+  "mcp": {
+    "servers": {
+      "gitlab_ro": {
+        "type": "remote",
+        "disabled": true,
+        "oauth": false,
+        "url": "https://gitlab.com/api/v4/mcp",
+        "headers": {
+          "Authorization": "Bearer {env:SKILLS2_GITLAB_MCP_TOKEN}",
+          "X-Gitlab-Enabled-Mcp-Server-Tools": "get_project,get_work_item,list_work_items,get_merge_request,list_merge_requests,get_repository_file,list_repository_tree"
+        }
+      },
+      "atlassian_ro": {
+        "type": "remote",
+        "disabled": true,
+        "url": "https://mcp.atlassian.com/v2/mcp",
+        "oauth": {
+          "scope": "read:jira:agent-interface search:jira:agent-interface read:confluence:agent-interface search:confluence:agent-interface"
+        }
+      }
+    }
+  }
+}

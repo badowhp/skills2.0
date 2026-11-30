@@ -1,0 +1,20 @@
+# Merge into the user config or trusted project config for work MCP.
+# Keep shell network access off. The sandbox allows workspace writes and reads.
+approval_policy = "on-request"
+approvals_reviewer = "user"
+sandbox_mode = "workspace-write"
+
+[sandbox_workspace_write]
+network_access = false
+
+[mcp_servers.gitlab_ro]
+enabled = false
+url = "https://gitlab.com/api/v4/mcp"
+bearer_token_env_var = "SKILLS2_GITLAB_MCP_TOKEN"
+http_headers = { "X-Gitlab-Enabled-Mcp-Server-Tools" = "get_project,get_work_item,list_work_items,get_merge_request,list_merge_requests,get_repository_file,list_repository_tree" }
+
+[mcp_servers.atlassian_ro]
+enabled = false
+url = "https://mcp.atlassian.com/v2/mcp"
+scopes = ["read:jira:agent-interface", "search:jira:agent-interface", "read:confluence:agent-interface", "search:confluence:agent-interface"]
+enabled_tools = ["getAccessibleAtlassianResources", "getJiraIssue", "searchJiraIssuesUsingJql", "getConfluenceContent", "searchConfluence"]
