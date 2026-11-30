@@ -1,6 +1,8 @@
 import contextlib
 import io
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -15,7 +17,8 @@ class ManagerTest(unittest.TestCase):
         self.repo, self.home = temp / 'repo', temp / 'home'
         self.repo.mkdir()
         self.home.mkdir()
-        (self.repo / 'AGENTS.md').write_text('rules\n')
+        (self.repo / 'GLOBAL.md').write_text('rules\n')
+        (self.repo / 'AGENTS.md').write_text('@GLOBAL.md\n')
         skill = self.repo / 'skills/commit'
         skill.mkdir(parents=True)
         (skill / 'SKILL.md').write_text(
@@ -34,7 +37,7 @@ class ManagerTest(unittest.TestCase):
 
     def test_apply_remove_round_trip(self):
         manage.apply(self.repo, self.home, {})
-        self.assertEqual((self.home / '.claude/AGENTS.md').resolve(), self.repo / 'AGENTS.md')
+        self.assertEqual((self.home / '.claude/AGENTS.md').resolve(), self.repo / 'GLOBAL.md')
         self.assertEqual((self.home / '.agents/skills/commit').resolve(), self.repo / 'skills/commit')
         self.assertEqual(self.guide.read_text(), '@RTK.md\n\n@AGENTS.md\n')
         manage.apply(self.repo, self.home, {})
@@ -43,6 +46,49 @@ class ManagerTest(unittest.TestCase):
         self.assertEqual(self.guide.read_text(), '@RTK.md\n')
         self.assertFalse((self.home / '.claude/AGENTS.md').exists())
         self.assertFalse((self.home / '.agents/skills/commit').exists())
+
+    def test_remove_preserves_trailing_content_and_newlines(self):
+        self.guide.write_bytes(b'# mine\r\n\r\n@AGENTS.md\r\n\r\n')
+        manage.apply(self.repo, self.home, {})
+        manage.remove(self.repo, self.home, {})
+        self.assertEqual(self.guide.read_bytes(), b'# mine\r\n\r\n')
+
+    def test_refuses_symlinked_claude_md(self):
+        target = self.home / 'canonical.md'
+        target.write_text('mine\n')
+        self.guide.unlink()
+        self.guide.symlink_to(target)
+        with self.assertRaisesRegex(ValueError, 'symlinked'):
+            manage.apply(self.repo, self.home, {})
+        with self.assertRaisesRegex(ValueError, 'symlinked'):
+            manage.remove(self.repo, self.home, {})
+        self.assertEqual(target.read_text(), 'mine\n')
+
+    def test_relative_env_paths_anchor_to_home(self):
+        links, _, _ = manage.targets(self.repo, self.home, {
+            'CODEX_HOME': 'mycodex',
+            'XDG_CONFIG_HOME': 'mycfg',
+        })
+        self.assertEqual(links[0][0], self.home / 'mycodex/AGENTS.md')
+        self.assertEqual(links[2][0], self.home / 'mycfg/opencode/AGENTS.md')
+        self.assertEqual(manage.env_path('~/.cfg', '', self.home), Path.home() / '.cfg')
+
+    def test_rejects_block_scalar_description(self):
+        self.write_skill('ponytail', '---\nname: ponytail\ndescription: >-\n  Keep it minimal.\n---\n')
+        self.assertEqual(manage.apply(self.repo, self.home, {}), 1)
+
+    def test_accepts_quoted_leading_angle_description(self):
+        self.write_skill('quoted', '---\nname: quoted\ndescription: ">fast"\n---\n')
+        _, _, skills = manage.targets(self.repo, self.home, {})
+        self.assertEqual(manage.validate_skills(skills), [])
+
+    def test_dry_run_rejected_for_status(self):
+        result = subprocess.run(
+            [sys.executable, str(Path(manage.__file__)), 'status', '--dry-run'],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn('--dry-run is only valid', result.stderr)
 
     def test_dry_run_changes_nothing(self):
         manage.apply(self.repo, self.home, {}, dry_run=True)

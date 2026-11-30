@@ -12,7 +12,7 @@ python3 manage.py apply
 python3 manage.py status
 ```
 
-`apply` links `AGENTS.md` and every `skills/*/SKILL.md` into the client defaults below. It also appends one `@AGENTS.md` line to `~/.claude/CLAUDE.md` if missing, leaving the rest of the file alone. `status` prints each active link; edits in this checkout are live through the symlinks, so no reapply is needed.
+`apply` links the global rules from `GLOBAL.md` and every `skills/*/SKILL.md` into the client defaults below. It also appends one `@AGENTS.md` line to a regular `~/.claude/CLAUDE.md` if missing, leaving the rest of the file alone; a symlinked `CLAUDE.md` is refused so the installer cannot rewrite your canonical file. `status` prints each active link; edits in this checkout are live through the symlinks, so no reapply is needed.
 
 | Client | Global rules | Skills |
 |--------|--------------|--------|
@@ -20,7 +20,7 @@ python3 manage.py status
 | Claude Code | `~/.claude/AGENTS.md`, imported by `@AGENTS.md` in `~/.claude/CLAUDE.md` | `~/.claude/skills` |
 | OpenCode | `~/.config/opencode/AGENTS.md` | reuses the links above |
 
-Claude Code has no global `AGENTS.md`; the `~/.claude/AGENTS.md` link exists for the relative `@AGENTS.md` import, which resolves next to `CLAUDE.md`. OpenCode reads both `~/.claude/skills` and `~/.agents/skills` as global compatibility sources. `CODEX_HOME`, `CLAUDE_CONFIG_DIR`, and `XDG_CONFIG_HOME` are honored.
+Claude Code has no global `AGENTS.md`; the `~/.claude/AGENTS.md` link exists for the relative `@AGENTS.md` import, which resolves next to `CLAUDE.md`. The rules in `GLOBAL.md` are portable; repo-specific rules stay in this checkout's `AGENTS.md` (imported by its regular `CLAUDE.md`). OpenCode reads both `~/.claude/skills` and `~/.agents/skills` as global compatibility sources. `CODEX_HOME`, `CLAUDE_CONFIG_DIR`, and `XDG_CONFIG_HOME` are honored, including `~` and paths relative to the home directory.
 
 ## Occupied destinations
 
@@ -53,7 +53,7 @@ python3 manage.py status   # prints nothing
 | [ticket-quality](skills/ticket-quality/SKILL.md) | `Ready`, `Needs clarification`, or `Blocked` for a work ticket. |
 | [commit](skills/commit/SKILL.md) | Focused local Git commit; inspects and stages only approved scope. |
 
-`python3 manage.py list` prints every skill with its description. To add a skill, create `skills/<name>/SKILL.md`: frontmatter `name` must match the folder (lowercase letters, digits, single hyphens, 64 chars max) and `description` must be 1-1024 characters saying what and when. Keep the workflow in the skill, not in global rules; keep bodies short and put detail in `references/` or `scripts/`. [Agent Skills spec](https://agentskills.io/specification).
+`python3 manage.py list` prints every skill with its description. To add a skill, create `skills/<name>/SKILL.md`: frontmatter `name` must match the folder (lowercase letters, digits, single hyphens, 64 chars max) and `description` must be a single line of 1-1024 characters saying what and when (YAML block scalars are rejected). Keep the workflow in the skill, not in global rules; keep bodies short and put detail in `references/` or `scripts/`. [Agent Skills spec](https://agentskills.io/specification).
 
 ## Permissions and read-only work MCP
 
@@ -63,12 +63,13 @@ Merge the [Claude](examples/claude.md), [Codex](examples/codex.toml), and [OpenC
 
 ## Verification
 
-Run `python3 -B -m unittest -v` (round-trip, dry-run, occupied paths with no partial links, frontmatter validation). In each client, try a fresh-session read, a separate request for a changing command, a ticket review with missing context, and a commit with unrelated work already staged.
+Run `python3 -B -m unittest -v` (round-trip, dry-run, occupied paths with no partial links, symlink guard, env paths, content preservation, frontmatter validation). In each client, try a fresh-session read, a separate request for a changing command, a ticket review with missing context, and a commit with unrelated work already staged.
 
 ## Troubleshooting
 
 - Codex does not see the skills: current Codex uses `~/.agents/skills`; older Skill Mania installs used `~/.codex/skills`. This repo links the current path.
 - `Occupied: <path>`: review and move that exact path aside; never delete an unexamined copy.
+- `Refusing to edit symlinked .../CLAUDE.md`: replace the symlink with a regular file before applying or removing; the installer will not rewrite a link.
 - `invalid SKILL.md frontmatter`: fix the named skill and rerun `apply`.
 - A client does not list a linked skill: check its skill discovery UI; Codex and Claude Code document symlinked skill folders, OpenCode does not.
 
