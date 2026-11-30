@@ -9,7 +9,9 @@ import manage
 
 class ManagerTest(unittest.TestCase):
     def setUp(self):
-        temp = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        stack = contextlib.ExitStack()
+        self.addCleanup(stack.close)
+        temp = Path(stack.enter_context(tempfile.TemporaryDirectory())).resolve()
         self.repo, self.home = temp / 'repo', temp / 'home'
         self.repo.mkdir()
         self.home.mkdir()
@@ -22,7 +24,8 @@ class ManagerTest(unittest.TestCase):
         self.guide = self.home / '.claude/CLAUDE.md'
         self.guide.parent.mkdir(parents=True)
         self.guide.write_text('@RTK.md\n')
-        self.enterContext(contextlib.redirect_stdout(io.StringIO()))
+        stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
+        stack.enter_context(contextlib.redirect_stderr(io.StringIO()))
 
     def write_skill(self, name, frontmatter):
         skill = self.repo / 'skills' / name
@@ -55,6 +58,19 @@ class ManagerTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Occupied'):
             manage.apply(self.repo, self.home, {})
         self.assertEqual(dest.read_text(), 'mine\n')
+
+    def test_occupied_destination_aborts_before_any_link(self):
+        dest = self.home / '.config/opencode/AGENTS.md'
+        dest.parent.mkdir(parents=True)
+        dest.write_text('mine\n')
+        with self.assertRaisesRegex(ValueError, 'Occupied'):
+            manage.apply(self.repo, self.home, {})
+        self.assertFalse((self.home / '.codex/AGENTS.md').exists())
+        self.assertEqual(self.guide.read_text(), '@RTK.md\n')
+
+    def test_rejects_invalid_name(self):
+        self.write_skill('bad_name', '---\nname: Bad_Name\ndescription: Invalid name.\n---\n')
+        self.assertEqual(manage.apply(self.repo, self.home, {}), 1)
 
     def test_rejects_mismatched_name(self):
         self.write_skill('ponytail', '---\nname: commit\ndescription: Smallest sound change.\n---\n')

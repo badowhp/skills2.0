@@ -2,11 +2,13 @@
 """Link personal rules and skills into client defaults. Reversible. No dependencies."""
 import argparse
 import os
+import re
 import sys
 from pathlib import Path
 
 IMPORT = '@AGENTS.md'
 FRONTMARK = '---'
+NAME = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*')
 
 
 def targets(repo, home, env):
@@ -47,7 +49,7 @@ def load_skill(skill_dir):
             continue
         key, _, value = line.partition(':')
         key = key.strip().lower()
-        value = value.strip()
+        value = value.strip().strip('"\'')
         if key == 'name':
             info['name'] = value
         elif key == 'description':
@@ -59,10 +61,13 @@ def validate_skills(skills):
     """Enforce the SKILL.md contract: name matches folder, description present."""
     problems = []
     for source, info in skills:
-        if info['name'] != source.name:
-            problems.append(f'{source.name}: frontmatter name "{info["name"]}" does not match folder "{source.name}"')
-        if not info['description']:
-            problems.append(f'{source.name}: missing description in SKILL.md frontmatter')
+        name = info['name']
+        if not NAME.fullmatch(name) or len(name) > 64:
+            problems.append(f'{source.name}: invalid frontmatter name "{name}"')
+        if name != source.name:
+            problems.append(f'{source.name}: frontmatter name "{name}" does not match folder "{source.name}"')
+        if not 1 <= len(info['description']) <= 1024:
+            problems.append(f'{source.name}: description must be 1-1024 characters')
     return problems
 
 
@@ -78,11 +83,13 @@ def apply(repo, home, env, dry_run=False):
         for problem in problems:
             print(f'  {problem}', file=sys.stderr)
         return 1
+    occupied = [dest for dest, source in links
+                if not active(dest, source) and (dest.exists() or dest.is_symlink())]
+    if occupied:
+        raise ValueError(f'Occupied: {occupied[0]}. Move it aside first.')
     for dest, source in links:
         if active(dest, source):
             continue
-        if dest.exists() or dest.is_symlink():
-            raise ValueError(f'Occupied: {dest}. Move it aside first.')
         print(f'Link {dest} -> {source}')
         if not dry_run:
             dest.parent.mkdir(parents=True, exist_ok=True)
@@ -109,6 +116,7 @@ def remove(repo, home, env, dry_run=False):
             print(f'Remove {IMPORT} from {claude_md}')
             if not dry_run:
                 claude_md.write_text('\n'.join(line for line in lines if line != IMPORT).rstrip() + '\n', encoding='utf-8')
+    return 0
 
 
 def status(repo, home, env):
@@ -118,6 +126,7 @@ def status(repo, home, env):
             print(f'Active: {dest}')
     if claude_md.exists() and IMPORT in claude_md.read_text(encoding='utf-8').splitlines():
         print(f'Active: {IMPORT} in {claude_md}')
+    return 0
 
 
 def list_skills(repo, home, env):

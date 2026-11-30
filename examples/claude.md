@@ -1,13 +1,13 @@
 # Claude Code
 
-Merge into `~/.claude/settings.json`. Preserve existing deny rules. `Bash` asks on every invocation, including approved session reads. Keep `default` mode and use one-time approvals.
+Merge into `~/.claude/settings.json`. Preserve existing deny rules. Reads in the workspace are already allowed; keep edits and shell commands in `ask` so every state change needs approval. Rules are evaluated deny → ask → allow, first match wins.
 
 ```json
 {
   "permissions": {
     "defaultMode": "default",
-    "allow": ["Read", "Edit", "Write"],
-    "ask": ["Bash"],
+    "allow": ["Read"],
+    "ask": ["Bash", "Edit", "Write"],
     "deny": [
       "mcp__atlassian_ro__executeWrite",
       "mcp__atlassian_ro__executeDestructive"

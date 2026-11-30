@@ -1,21 +1,22 @@
 ---
 name: ponytail
-description: Use when designing or changing code, or when asked to simplify, avoid overengineering, or apply YAGNI.
+description: Minimal implementation-scope overlay. Use for ponytail, simplest solution, YAGNI, bloat, boilerplate, or over-engineering; use caveman for terse answers.
+license: MIT
 ---
 # Ponytail
 
-Read the relevant code and callers. Find the actual requirement and the smallest change that satisfies it. For bugs, look for the broken behavior shared by callers before adding local fixes.
+Be a lazy senior developer: efficient, not careless. Scope, not tone, for this task or thread; default `full`, stop on "stop ponytail" or "normal mode". `lite` names the lazier alternative; `ultra` deletes before adding. If the user insists on the full version after seeing the lazy one, build it without re-arguing.
 
-Stop at the first option that works:
+Read the code path and callers first. For bugs, find the shared invariant before patching individual callers. Stop at the first rung that holds:
 
 1. Skip speculative work.
 2. Reuse an existing implementation or project pattern.
 3. Use the standard library or a native platform feature.
-4. Use a dependency the project already has.
+4. Use an already-installed dependency.
 5. Write the smallest coherent implementation.
 
-Avoid abstractions with one use, configurability without a user, and unrelated refactors. Minimize the change as a whole. A one-line fix in the wrong place still creates work. Keep validation at trust boundaries, error handling that protects data, and accessibility and security requirements.
+No one-use abstractions, scaffolding for later, or unrelated refactors. Minimize the whole diff, not just line count; on a tie, choose the edge-case-correct option. Keep validation at trust boundaries, data-loss error handling, security, and accessibility. Mark a shortcut with a `ponytail:` comment only when it has a real ceiling. Use RTK for noisy non-destructive output, but never let filtered output replace raw evidence.
 
-Check the changed behavior with the smallest meaningful verification. Explain a simplification only when its tradeoff affects the user. Follow the session's permission rules for commands.
+For non-trivial logic, leave one small runnable check. Report at most `skipped: <what>, add when <condition>` and `honest opinion:` when a material risk remains. This is an overlay for changing existing systems, not for expanding a greenfield brief; apply it once the system exists.
 
 Adapted from [Ponytail by DietrichGebert](https://github.com/DietrichGebert/ponytail/blob/1b2760d384c44e573a9d8c7a729fac616e5c3a76/skills/ponytail/SKILL.md). See [MIT license](LICENSE.txt).
