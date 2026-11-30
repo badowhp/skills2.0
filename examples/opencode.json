@@ -1,14 +1,16 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "permissions": [
-    { "action": "edit", "resource": "*", "effect": "allow" },
+    { "action": "edit", "resource": "*", "effect": "ask" },
     { "action": "shell", "resource": "*", "effect": "ask" },
     { "action": "atlassian_ro_*", "resource": "*", "effect": "deny" },
     { "action": "atlassian_ro_getAccessibleAtlassianResources", "resource": "*", "effect": "allow" },
     { "action": "atlassian_ro_getJiraIssue", "resource": "*", "effect": "allow" },
     { "action": "atlassian_ro_searchJiraIssuesUsingJql", "resource": "*", "effect": "allow" },
     { "action": "atlassian_ro_getConfluenceContent", "resource": "*", "effect": "allow" },
-    { "action": "atlassian_ro_searchConfluence", "resource": "*", "effect": "allow" }
+    { "action": "atlassian_ro_searchConfluence", "resource": "*", "effect": "allow" },
+    { "action": "atlassian_ro_executeWrite", "resource": "*", "effect": "deny" },
+    { "action": "atlassian_ro_executeDestructive", "resource": "*", "effect": "deny" }
   ],
   "mcp": {
     "servers": {
