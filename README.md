@@ -1,10 +1,12 @@
+![A horned sea serpent coiled into a figure eight](assets/ouroboros.svg)
+
 # skills2.0
 
 Sleek personal agent-skill manager for Claude Code, Codex, and OpenCode. Python 3.8+, no dependencies, reversible symlinks, no state file.
 
 ## Apply
 
-Close agent sessions first (changing installed skills invalidates prompt caches). Preview, apply, verify:
+Close agent sessions first. Preview the changes, apply them, then check the links.
 
 ```sh
 python3 manage.py apply --dry-run
@@ -49,17 +51,18 @@ python3 manage.py remove
 python3 manage.py status   # prints nothing
 ```
 
-`remove` unlinks only symlinks pointing here and removes the exact `@AGENTS.md` line. It never deletes your own files. Remove before moving or deleting the checkout.
+`remove` unlinks symlinks pointing here and removes the exact `@AGENTS.md` import from the client’s `CLAUDE.md`, even if that line predates installation. Remove before moving or deleting the checkout.
 
 ## Skills
 
 | Skill | What it does |
 |-------|--------------|
-| [ponytail](skills/ponytail/SKILL.md) | Smallest sound change; no speculative scaffolding. |
+| [ponytail](skills/ponytail/SKILL.md) | Simplify an implementation using what the project already has. |
 | [ticket-quality](skills/ticket-quality/SKILL.md) | `Ready`, `Needs clarification`, or `Blocked` for a work ticket. |
 | [commit](skills/commit/SKILL.md) | Focused local Git commit; inspects and stages only approved scope. |
+| [skill-authoring](skills/skill-authoring/SKILL.md) | Create or revise a local skill and check its routing and output on a real request. |
 
-`python3 manage.py list` prints every skill with its description. To add a skill, create `skills/<name>/SKILL.md`: frontmatter `name` must match the folder (lowercase letters, digits, single hyphens, 64 chars max) and `description` must be a single line of 1-1024 characters saying what and when (YAML block scalars are rejected). Keep the workflow in the skill, not in global rules; keep bodies short and put detail in `references/` or `scripts/`. [Agent Skills spec](https://agentskills.io/specification).
+`python3 manage.py list` prints every skill with its description. To add a skill, create `skills/<name>/SKILL.md`: frontmatter `name` must match the folder (lowercase letters and digits, segments joined by single hyphens, no leading or trailing hyphen, 64 chars max) and `description` must be a single line of 1-1024 characters saying what and when (YAML block scalars and folded lines are rejected). Add the skill to this table and to `llms.txt`; `RepoDocsTest` fails if either list drifts. Keep the workflow in the skill, not in global rules; keep bodies short and put detail in `references/` or `scripts/`. [Agent Skills spec](https://agentskills.io/specification).
 
 ## Permissions and read-only work MCP
 
@@ -72,7 +75,7 @@ Atlassian: only the four read/search scopes; deny `executeWrite` and `executeDes
 
 ## Verification
 
-Run `python3 -B -m unittest -v` (round-trip, dry-run, occupied paths with no partial links, symlink guard, env paths, content preservation, frontmatter validation). In each client, try a fresh-session read, a separate request for a changing command, a ticket review with missing context, and a commit with unrelated work already staged.
+Run `python3 -B -m unittest -v` (round-trip, dry-run, occupied paths with no partial links, symlink guard, env paths, content preservation, frontmatter validation, README and `llms.txt` parity). In each client, try a read inside the current folder, a read outside it, a request for a changing command, a ticket review with missing context, and a commit with unrelated work already staged. [Skill probes and results](BENCHMARKS.md) cover routing and task answers.
 
 ## Troubleshooting
 
@@ -84,10 +87,7 @@ Run `python3 -B -m unittest -v` (round-trip, dry-run, occupied paths with no par
 
 Adapted from the earlier skill-mania project (Go manager, Docker UI, large catalog); this is the three-skill, 
 single-file counterpart. 
-Ponytail keeps its [MIT notice](skills/ponytail/LICENSE.txt). 
 
 RTK filters noisy command output when installed.
-
-After testing this does the job for me 🐬
 
 

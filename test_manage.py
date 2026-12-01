@@ -1,5 +1,6 @@
 import contextlib
 import io
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -77,10 +78,38 @@ class ManagerTest(unittest.TestCase):
         self.write_skill('ponytail', '---\nname: ponytail\ndescription: >-\n  Keep it minimal.\n---\n')
         self.assertEqual(manage.apply(self.repo, self.home, {}), 1)
 
+    def test_rejects_multiline_description(self):
+        self.write_skill('ponytail', '---\nname: ponytail\ndescription: Keep it\n  minimal.\n---\n')
+        self.assertEqual(manage.apply(self.repo, self.home, {}), 1)
+
+    def test_rejects_indented_colon_description_continuation(self):
+        self.write_skill('ponytail', '---\nname: ponytail\ndescription: Keep it\n  note: minimal\n---\n')
+        self.assertEqual(manage.apply(self.repo, self.home, {}), 1)
+
+    def test_accepts_description_followed_by_comment(self):
+        self.write_skill('ponytail', '---\nname: ponytail\ndescription: Keep it minimal.\n# note\n---\n')
+        _, _, skills = manage.targets(self.repo, self.home, {})
+        self.assertEqual(manage.validate_skills(skills), [])
+
+    def test_keeps_trailing_quote_in_description(self):
+        self.write_skill('quoted', "---\nname: quoted\ndescription: Use the team's\n---\n")
+        info = manage.load_skill(self.repo / 'skills/quoted')
+        self.assertEqual(info['description'], "Use the team's")
+
     def test_accepts_quoted_leading_angle_description(self):
         self.write_skill('quoted', '---\nname: quoted\ndescription: ">fast"\n---\n')
         _, _, skills = manage.targets(self.repo, self.home, {})
         self.assertEqual(manage.validate_skills(skills), [])
+
+    def test_creates_claude_md_without_leading_blank_line(self):
+        self.guide.unlink()
+        manage.apply(self.repo, self.home, {})
+        self.assertEqual(self.guide.read_text(), '@AGENTS.md\n')
+
+    def test_does_not_add_a_second_blank_line(self):
+        self.guide.write_text('@RTK.md\n\n')
+        manage.apply(self.repo, self.home, {})
+        self.assertEqual(self.guide.read_text(), '@RTK.md\n\n@AGENTS.md\n')
 
     def test_dry_run_rejected_for_status(self):
         result = subprocess.run(
@@ -123,6 +152,11 @@ class ManagerTest(unittest.TestCase):
         rc = manage.apply(self.repo, self.home, {})
         self.assertEqual(rc, 1)
 
+    def test_rejects_missing_name(self):
+        self.write_skill('ponytail', '---\ndescription: Keep it minimal.\n---\n')
+        self.assertEqual(manage.apply(self.repo, self.home, {}), 1)
+        self.assertFalse((self.home / '.codex/AGENTS.md').exists())
+
     def test_rejects_missing_description(self):
         self.write_skill('ponytail', '---\nname: ponytail\n---\n')
         rc = manage.apply(self.repo, self.home, {})
@@ -139,6 +173,32 @@ class ManagerTest(unittest.TestCase):
         self.assertIn('Create a focused local Git commit.', out)
         self.assertIn('ponytail', out)
         self.assertIn('Keep it minimal.', out)
+
+
+class RepoDocsTest(unittest.TestCase):
+    """README, llms.txt, and the skills directory must describe the same set."""
+
+    def test_readme_and_llms_links_match_skill_folders(self):
+        repo = Path(__file__).parent
+        present = {path.parent.name for path in (repo / 'skills').glob('*/SKILL.md')}
+        for name in ('README.md', 'llms.txt'):
+            text = (repo / name).read_text(encoding='utf-8')
+            linked = set(re.findall(r'\]\(skills/([^/]+)/SKILL\.md\)', text))
+            with self.subTest(document=name):
+                self.assertEqual(linked, present)
+
+    def test_relative_markdown_links_resolve(self):
+        repo = Path(__file__).parent
+        for doc in repo.rglob('*.md'):
+            if '.git' in doc.parts:
+                continue
+            text = doc.read_text(encoding='utf-8')
+            for target in re.findall(r'\]\(([^)]+)\)', text):
+                if '://' in target or target.startswith('#'):
+                    continue
+                path = target.split('#')[0]
+                with self.subTest(document=str(doc.relative_to(repo)), target=target):
+                    self.assertTrue((doc.parent / path).resolve().exists())
 
 
 if __name__ == '__main__':

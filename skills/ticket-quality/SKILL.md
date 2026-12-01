@@ -13,4 +13,4 @@ Decide whether an implementer can tell:
 - how success is observed, including failure cases that change the work;
 - which dependencies, decisions, or evidence could change scope or block delivery.
 
-Return one line `Ready`, `Needs clarification`, or `Blocked`, then up to five material gaps as questions, with concise observable acceptance criteria when evidence supports them. Separate verified facts from assumptions; missing evidence caps the verdict, and naming a gap then calling the ticket ready is itself a defect. Link sources used. Omit empty sections. Keep the review in chat; do not edit tickets, pages, or comments.
+Start with `Ready` when the implementer has enough to proceed, `Needs clarification` for an unanswered requirement, or `Blocked` for a known unmet prerequisite that prevents work. Ask up to five questions that could change the verdict. Give observable acceptance criteria when the evidence supports them. Link sources used and keep the review in chat.

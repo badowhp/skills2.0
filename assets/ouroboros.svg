@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1120" height="340" viewBox="0 0 1120 340" role="img" aria-labelledby="title desc">
+  <title id="title">The midnight ouroboros</title>
+  <desc id="desc">A horned sea serpent bites its tail at the crossing of a figure eight. Bronze scales catch the light above two dark coils.</desc>
+  <defs>
+    <radialGradient id="night">
+      <stop stop-color="#29353d"/>
+      <stop offset=".6" stop-color="#141d23"/>
+      <stop offset="1" stop-color="#0b1017"/>
+    </radialGradient>
+    <linearGradient id="hide" x1=".1" x2=".92" y2=".83" gradientUnits="objectBoundingBox">
+      <stop stop-color="#a18b64"/>
+      <stop offset=".17" stop-color="#52666a"/>
+      <stop offset=".43" stop-color="#23454b"/>
+      <stop offset=".68" stop-color="#789189"/>
+      <stop offset=".85" stop-color="#294449"/>
+      <stop offset="1" stop-color="#16272d"/>
+    </linearGradient>
+    <linearGradient id="horn" x2=".6" y2="1">
+      <stop stop-color="#dbc193"/>
+      <stop offset=".42" stop-color="#8f7759"/>
+      <stop offset="1" stop-color="#354142"/>
+    </linearGradient>
+    <pattern id="scales" width="17" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-13)">
+      <path d="M-8.5 0 0 6 8.5 0 17 6 25.5 0 M-8.5 12 0 18 17 6 M0 6l8.5 6L17 6" fill="none" stroke="#101c21" stroke-width="1.5"/>
+      <path d="m1 6 7.5 4.5L14 7" fill="none" stroke="#c1b89a" stroke-opacity=".5" stroke-width=".8"/>
+    </pattern>
+    <filter id="shade" x="-.3" y="-.4" width="1.6" height="2">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+    <path id="coil" d="M600 153C665 102 718 61 785 66 873 72 925 128 905 191S827 277 761 271C685 265 622 220 557 170S418 68 340 66C259 64 201 107 203 174S270 276 348 273C422 270 486 235 536 199"/>
+  </defs>
+
+  <rect width="1120" height="340" rx="8" fill="url(#night)"/>
+  <g fill="none" stroke-linecap="round">
+    <use xlink:href="#coil" transform="translate(2 13)" stroke="#05080d" stroke-width="65" filter="url(#shade)"/>
+    <use xlink:href="#coil" stroke="#0a171d" stroke-width="55"/>
+    <use xlink:href="#coil" stroke="url(#hide)" stroke-width="50"/>
+    <use xlink:href="#coil" stroke="url(#scales)" stroke-width="44"/>
+    <use xlink:href="#coil" transform="translate(0 16)" stroke="#1b3035" stroke-width="9" opacity=".8"/>
+    <use xlink:href="#coil" transform="translate(0 16)" stroke="#a49a7b" stroke-width="6" stroke-dasharray="1 9" opacity=".68"/>
+    <path d="M186 159c9-73 84-117 160-115 79 1 152 51 214 98m87-53c50-35 95-51 138-45 63 7 110 34 134 80" stroke="#c0b38b" opacity=".65" stroke-width="1.6"/>
+    <path d="M213 208c26 45 77 63 133 63m432-4c54 2 103-24 122-59" stroke="#abc0af" opacity=".6" stroke-width="1.5"/>
+  </g>
+
+  <!-- The dorsal spines lean back along the upper sweep of each coil. -->
+  <g fill="url(#horn)" stroke="#1a282b" stroke-width="1" stroke-linejoin="round">
+    <path d="m239 73 4-23 13 13zm22-12 9-26 13 19zm27-11 13-27 11 22zm30-6 15-24 9 23zm30 1 18-21 6 24zm28 4 21-16 5 23zm29 10 18-12 5 21z"/>
+    <path d="m711 55 18-21 2 14zm27-10 18-17 1 14zm25-4 18-14-2 14zm24 1 18-10-4 13zm24 5 15-6-4 10z"/>
+  </g>
+
+  <!-- The near jaw covers the end of the far coil. -->
+  <g transform="translate(517 205) rotate(-22)">
+    <path d="M-48 18Q-5-21 38-18L113 2 80 37 0 38Z" fill="#030810" opacity=".8" filter="url(#shade)" transform="translate(3 9)"/>
+    <g stroke="#19262b" stroke-linejoin="round">
+      <path d="M14-13C-2-29-21-46-50-58c14 23 25 43 48 59Z" fill="url(#horn)" stroke-width="2"/>
+      <path d="M20-17C8-38-2-52-19-63c5 21 9 36 26 53Z" fill="url(#horn)"/>
+      <path d="M-39-5-67-18l20 25-26-2 29 18-20 1 34 11 25-20Z" fill="#416163" stroke-width="2"/>
+      <path d="M-35-7-13-19 11-27 32-19 44-10 61-9 80-3 100-4 114 4 105 13 82 13 50 9 35 16 6 33-20 32-43 19-25 16-40 9-16 5Z" fill="url(#hide)" stroke-width="2.5"/>
+      <path d="m26 17 28-8 29 8 21-3-7 11-24 4-29-3-31 6Z" fill="#090f17"/>
+      <path d="m19 25 22-6 29 5 27-3-9 10-25 3-24-3-27 4-18-4Z" fill="#4a6665" stroke-width="2"/>
+    </g>
+    <g fill="none" stroke-linecap="round">
+      <path d="m-43-51 24 31 16 11m-9-44 13 27" stroke="#dbbf90" opacity=".75"/>
+      <path d="m-27-4 26-11 19 2m-43 22 23-5 15 3m-35 9 22 3 12-6m-15 17 18-7m16-17 11-3 10 2" stroke="#a4b09b" stroke-width="1.6"/>
+      <path d="m-24 2 24-10 12 1m-28 22 13-3m35 15 24 4 24-4" stroke="#182d34" stroke-width="2"/>
+    </g>
+    <path d="m20-6 23 2-13 9-11-3Z" fill="#0b141a"/>
+    <path d="m23-3 14 0-7 5-6-1Z" fill="#edb65f"/>
+    <path d="m29-3 1 4 2-4" fill="#262123"/>
+    <path d="m13-9 13-6 19 8-21-2-9 4Z" fill="#a99a78"/>
+    <path d="m49 10 6 9 2-8m18 4 4 7 4-6m-10 7-5-5-1 5" fill="#d6c6a1"/>
+    <path d="m91 2 9-1 4 4-11 1Z" fill="#111b20"/>
+    <path d="M3 9Q-19 21-46 17t-48 6c21-13 36-12 55-12q22 5 42-2Z" fill="#ac9874"/>
+  </g>
+</svg>
