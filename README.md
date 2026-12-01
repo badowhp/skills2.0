@@ -52,6 +52,7 @@ python3 manage.py status   # prints nothing
 | [ponytail](skills/ponytail/SKILL.md) | Smallest sound change; no speculative scaffolding. |
 | [ticket-quality](skills/ticket-quality/SKILL.md) | `Ready`, `Needs clarification`, or `Blocked` for a work ticket. |
 | [commit](skills/commit/SKILL.md) | Focused local Git commit; inspects and stages only approved scope. |
+| [skill-authoring](skills/skill-authoring/SKILL.md) | Smallest portable skill with explicit triggers, near misses, verification, and a five-role review. |
 
 `python3 manage.py list` prints every skill with its description. To add a skill, create `skills/<name>/SKILL.md`: frontmatter `name` must match the folder (lowercase letters, digits, single hyphens, 64 chars max) and `description` must be a single line of 1-1024 characters saying what and when (YAML block scalars are rejected). Keep the workflow in the skill, not in global rules; keep bodies short and put detail in `references/` or `scripts/`. [Agent Skills spec](https://agentskills.io/specification).
 
@@ -73,4 +74,4 @@ Run `python3 -B -m unittest -v` (round-trip, dry-run, occupied paths with no par
 - `invalid SKILL.md frontmatter`: fix the named skill and rerun `apply`.
 - A client does not list a linked skill: check its skill discovery UI; Codex and Claude Code document symlinked skill folders, OpenCode does not.
 
-Adapted from the earlier skill-mania project (Go manager, Docker UI, large catalog); this is the three-skill, single-file counterpart. Ponytail keeps its [MIT notice](skills/ponytail/LICENSE.txt). RTK filters noisy command output when installed.
+Adapted from the earlier skill-mania project (Go manager, Docker UI, large catalog); this is the four-skill, single-file counterpart. Ponytail keeps its [MIT notice](skills/ponytail/LICENSE.txt). RTK filters noisy command output when installed.
