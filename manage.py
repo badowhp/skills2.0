@@ -52,8 +52,11 @@ def load_skill(skill_dir):
         return info
     last = ''
     for line in lines[1:end]:
-        if ':' not in line:
-            if last == 'description' and line.strip():
+        entry = line.strip()
+        if not entry or entry.startswith('#'):
+            continue
+        if line[:1].isspace() or ':' not in line:
+            if last == 'description':
                 info['single_line'] = False
             continue
         key, _, value = line.partition(':')
@@ -117,7 +120,7 @@ def apply(repo, home, env, dry_run=False):
     if IMPORT not in lines:
         print(f'Append {IMPORT} to {claude_md}')
         if not dry_run:
-            lead = '\n' if lines else ''
+            lead = '\n' if lines and lines[-1].strip() else ''
             with claude_md.open('a', encoding='utf-8') as file:
                 file.write(f'{lead}{IMPORT}\n')
     return 0
