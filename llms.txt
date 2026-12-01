@@ -1,0 +1,17 @@
+# skills2.0
+
+> Personal agent skills and working rules for Claude Code, Codex, and OpenCode. A Python installer links the files in this checkout into each client’s configuration.
+
+## Project
+
+- [Installation, updates, and removal](README.md)
+- [Shared approval and working rules](GLOBAL.md)
+- [Repository-specific instructions](AGENTS.md)
+- [Skill probes and measured results](BENCHMARKS.md)
+
+## Skills
+
+- [Create a focused local Git commit](skills/commit/SKILL.md)
+- [Simplify an implementation with Ponytail](skills/ponytail/SKILL.md)
+- [Assess whether a work ticket is ready](skills/ticket-quality/SKILL.md)
+- [Create or revise a local agent skill](skills/skill-authoring/SKILL.md)

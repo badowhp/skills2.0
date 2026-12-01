@@ -1,12 +1,12 @@
 # Claude Code
 
-Merge into `~/.claude/settings.json`. Preserve existing deny rules. Reads in the workspace are already allowed; keep edits and shell commands in `ask` so every state change needs approval. Rules are evaluated deny → ask → allow, first match wins.
+Merge into `~/.claude/settings.json`. Preserve existing deny rules. The read rule covers the current folder tree. The agent follows any narrower scope you give it. This example keeps the shell prompt because shell commands can also write files.
 
 ```json
 {
   "permissions": {
     "defaultMode": "default",
-    "allow": ["Read"],
+    "allow": ["Read(./**)"],
     "ask": ["Bash", "Edit", "Write"],
     "deny": [
       "mcp__atlassian_ro__executeWrite",

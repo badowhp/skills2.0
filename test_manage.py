@@ -124,6 +124,11 @@ class ManagerTest(unittest.TestCase):
         rc = manage.apply(self.repo, self.home, {})
         self.assertEqual(rc, 1)
 
+    def test_rejects_missing_name(self):
+        self.write_skill('ponytail', '---\ndescription: Keep it minimal.\n---\n')
+        self.assertEqual(manage.apply(self.repo, self.home, {}), 1)
+        self.assertFalse((self.home / '.codex/AGENTS.md').exists())
+
     def test_rejects_missing_description(self):
         self.write_skill('ponytail', '---\nname: ponytail\n---\n')
         rc = manage.apply(self.repo, self.home, {})

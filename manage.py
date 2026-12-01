@@ -39,7 +39,7 @@ def load_skill(skill_dir):
     """Read SKILL.md frontmatter; return {name, description} or raise."""
     skill_file = skill_dir / 'SKILL.md'
     text = skill_file.read_text(encoding='utf-8')
-    info = {'name': skill_dir.name, 'description': '', 'block_scalar': False}
+    info = {'name': '', 'description': '', 'block_scalar': False}
     lines = text.splitlines()
     if not lines or lines[0].strip() != FRONTMARK:
         return info
@@ -72,7 +72,7 @@ def validate_skills(skills):
         name = info['name']
         if not NAME.fullmatch(name) or len(name) > 64:
             problems.append(f'{source.name}: invalid frontmatter name "{name}"')
-        if name != source.name:
+        elif name != source.name:
             problems.append(f'{source.name}: frontmatter name "{name}" does not match folder "{source.name}"')
         if not 1 <= len(info['description']) <= 1024:
             problems.append(f'{source.name}: description must be 1-1024 characters')
