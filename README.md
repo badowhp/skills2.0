@@ -64,7 +64,7 @@ Merge the [Claude](examples/claude.md), [Codex](examples/codex.toml), and [OpenC
 
 ## Verification
 
-Run `python3 -B -m unittest -v` (round-trip, dry-run, occupied paths with no partial links, symlink guard, env paths, content preservation, frontmatter validation). In each client, try a fresh-session read, a separate request for a changing command, a ticket review with missing context, and a commit with unrelated work already staged.
+Run `python3 -B -m unittest -v` (round-trip, dry-run, occupied paths with no partial links, symlink guard, env paths, content preservation, frontmatter validation, README/skill parity). In each client, try a fresh-session read, a separate request for a changing command, a ticket review with missing context, and a commit with unrelated work already staged. Cross-skill routing baseline and scores: [`BENCHMARKS.md`](BENCHMARKS.md).
 
 ## Troubleshooting
 
