@@ -54,7 +54,7 @@ python3 manage.py status   # prints nothing
 | [commit](skills/commit/SKILL.md) | Focused local Git commit; inspects and stages only approved scope. |
 | [skill-authoring](skills/skill-authoring/SKILL.md) | Smallest portable skill with explicit triggers, near misses, verification, and a five-role review. |
 
-`python3 manage.py list` prints every skill with its description. To add a skill, create `skills/<name>/SKILL.md`: frontmatter `name` must match the folder (lowercase letters, digits, single hyphens, 64 chars max) and `description` must be a single line of 1-1024 characters saying what and when (YAML block scalars are rejected). Keep the workflow in the skill, not in global rules; keep bodies short and put detail in `references/` or `scripts/`. [Agent Skills spec](https://agentskills.io/specification).
+`python3 manage.py list` prints every skill with its description. To add a skill, create `skills/<name>/SKILL.md`: frontmatter `name` must match the folder (lowercase letters and digits, segments joined by single hyphens, no leading or trailing hyphen, 64 chars max) and `description` must be a single line of 1-1024 characters saying what and when (YAML block scalars are rejected). Keep the workflow in the skill, not in global rules; keep bodies short and put detail in `references/` or `scripts/`. [Agent Skills spec](https://agentskills.io/specification).
 
 ## Permissions and read-only work MCP
 

@@ -1,5 +1,7 @@
 # Trigger fixtures
 
+Job: turn a described workflow into the smallest portable skill with explicit triggers and verification.
+
 Re-run after any description edit and update the last column. A mismatch on 1-3 means under-triggering; 4-6 firing `skill-authoring` means over-triggering.
 
 | # | Prompt | Expected owner | Recorded |

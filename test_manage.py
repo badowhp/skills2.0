@@ -145,7 +145,7 @@ class ManagerTest(unittest.TestCase):
 class RepoDocsTest(unittest.TestCase):
     """The README table and the skills directory must describe the same set."""
 
-    def test_readme_lists_every_skill_and_every_link_resolves(self):
+    def test_readme_links_match_skill_folders(self):
         repo = Path(__file__).parent
         readme = (repo / 'README.md').read_text(encoding='utf-8')
         linked = set(re.findall(r'\]\(skills/([^/]+)/SKILL\.md\)', readme))
