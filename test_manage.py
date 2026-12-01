@@ -1,5 +1,6 @@
 import contextlib
 import io
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -139,6 +140,17 @@ class ManagerTest(unittest.TestCase):
         self.assertIn('Create a focused local Git commit.', out)
         self.assertIn('ponytail', out)
         self.assertIn('Keep it minimal.', out)
+
+
+class RepoDocsTest(unittest.TestCase):
+    """The README table and the skills directory must describe the same set."""
+
+    def test_readme_lists_every_skill_and_every_link_resolves(self):
+        repo = Path(__file__).parent
+        readme = (repo / 'README.md').read_text(encoding='utf-8')
+        linked = set(re.findall(r'\]\(skills/([^/]+)/SKILL\.md\)', readme))
+        present = {path.parent.name for path in (repo / 'skills').glob('*/SKILL.md')}
+        self.assertEqual(linked, present)
 
 
 if __name__ == '__main__':
