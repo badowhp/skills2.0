@@ -56,7 +56,7 @@ python3 manage.py status   # prints nothing
 | [commit](skills/commit/SKILL.md) | Focused local Git commit; inspects and stages only approved scope. |
 | [skill-authoring](skills/skill-authoring/SKILL.md) | Create or revise a local skill and check its routing and output on a real request. |
 
-`python3 manage.py list` prints every skill with its description. To add a skill, create `skills/<name>/SKILL.md`: frontmatter `name` must match the folder (lowercase letters and digits, segments joined by single hyphens, no leading or trailing hyphen, 64 chars max) and `description` must be a single line of 1-1024 characters saying what and when (YAML block scalars are rejected). Keep the workflow in the skill, not in global rules; keep bodies short and put detail in `references/` or `scripts/`. [Agent Skills spec](https://agentskills.io/specification).
+`python3 manage.py list` prints every skill with its description. To add a skill, create `skills/<name>/SKILL.md`: frontmatter `name` must match the folder (lowercase letters and digits, segments joined by single hyphens, no leading or trailing hyphen, 64 chars max) and `description` must be a single line of 1-1024 characters saying what and when (YAML block scalars and folded lines are rejected). Add the skill to this table and to `llms.txt`; `RepoDocsTest` fails if either list drifts. Keep the workflow in the skill, not in global rules; keep bodies short and put detail in `references/` or `scripts/`. [Agent Skills spec](https://agentskills.io/specification).
 
 ## Permissions and read-only work MCP
 
@@ -66,7 +66,7 @@ Merge the [Claude](examples/claude.md), [Codex](examples/codex.toml), and [OpenC
 
 ## Verification
 
-Run `python3 -B -m unittest -v` (round-trip, dry-run, occupied paths with no partial links, symlink guard, env paths, content preservation, frontmatter validation, README/skill parity). In each client, try a read inside the current folder, a read outside it, a request for a changing command, a ticket review with missing context, and a commit with unrelated work already staged. [Skill probes and results](BENCHMARKS.md) cover routing and task answers.
+Run `python3 -B -m unittest -v` (round-trip, dry-run, occupied paths with no partial links, symlink guard, env paths, content preservation, frontmatter validation, README and `llms.txt` parity). In each client, try a read inside the current folder, a read outside it, a request for a changing command, a ticket review with missing context, and a commit with unrelated work already staged. [Skill probes and results](BENCHMARKS.md) cover routing and task answers.
 
 ## Troubleshooting
 

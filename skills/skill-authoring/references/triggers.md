@@ -1,6 +1,6 @@
 # Skill-authoring routing prompts
 
-Use these with the four descriptions listed by this repo. The base agent handles requests outside that catalog.
+Use these with the skill descriptions listed in the README. The base agent handles requests outside that catalog.
 
 | Prompt | Expected owner |
 |--------|----------------|

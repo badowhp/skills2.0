@@ -78,10 +78,24 @@ class ManagerTest(unittest.TestCase):
         self.write_skill('ponytail', '---\nname: ponytail\ndescription: >-\n  Keep it minimal.\n---\n')
         self.assertEqual(manage.apply(self.repo, self.home, {}), 1)
 
+    def test_rejects_multiline_description(self):
+        self.write_skill('ponytail', '---\nname: ponytail\ndescription: Keep it\n  minimal.\n---\n')
+        self.assertEqual(manage.apply(self.repo, self.home, {}), 1)
+
+    def test_keeps_trailing_quote_in_description(self):
+        self.write_skill('quoted', "---\nname: quoted\ndescription: Use the team's\n---\n")
+        _, _, skills = manage.targets(self.repo, self.home, {})
+        self.assertEqual(skills[1][1]['description'], "Use the team's")
+
     def test_accepts_quoted_leading_angle_description(self):
         self.write_skill('quoted', '---\nname: quoted\ndescription: ">fast"\n---\n')
         _, _, skills = manage.targets(self.repo, self.home, {})
         self.assertEqual(manage.validate_skills(skills), [])
+
+    def test_creates_claude_md_without_leading_blank_line(self):
+        self.guide.unlink()
+        manage.apply(self.repo, self.home, {})
+        self.assertEqual(self.guide.read_text(), '@AGENTS.md\n')
 
     def test_dry_run_rejected_for_status(self):
         result = subprocess.run(
@@ -148,14 +162,16 @@ class ManagerTest(unittest.TestCase):
 
 
 class RepoDocsTest(unittest.TestCase):
-    """The README table and the skills directory must describe the same set."""
+    """README, llms.txt, and the skills directory must describe the same set."""
 
-    def test_readme_links_match_skill_folders(self):
+    def test_readme_and_llms_links_match_skill_folders(self):
         repo = Path(__file__).parent
-        readme = (repo / 'README.md').read_text(encoding='utf-8')
-        linked = set(re.findall(r'\]\(skills/([^/]+)/SKILL\.md\)', readme))
         present = {path.parent.name for path in (repo / 'skills').glob('*/SKILL.md')}
-        self.assertEqual(linked, present)
+        for name in ('README.md', 'llms.txt'):
+            text = (repo / name).read_text(encoding='utf-8')
+            linked = set(re.findall(r'\]\(skills/([^/]+)/SKILL\.md\)', text))
+            with self.subTest(document=name):
+                self.assertEqual(linked, present)
 
 
 if __name__ == '__main__':

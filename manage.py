@@ -39,7 +39,7 @@ def load_skill(skill_dir):
     """Read SKILL.md frontmatter; return {name, description} or raise."""
     skill_file = skill_dir / 'SKILL.md'
     text = skill_file.read_text(encoding='utf-8')
-    info = {'name': '', 'description': '', 'block_scalar': False}
+    info = {'name': '', 'description': '', 'single_line': True}
     lines = text.splitlines()
     if not lines or lines[0].strip() != FRONTMARK:
         return info
@@ -50,18 +50,25 @@ def load_skill(skill_dir):
             break
     if end is None:
         return info
+    last = ''
     for line in lines[1:end]:
         if ':' not in line:
+            if last == 'description' and line.strip():
+                info['single_line'] = False
             continue
         key, _, value = line.partition(':')
         key = key.strip().lower()
+        last = key
         raw = value.strip()
-        value = raw.strip('"\'')
+        marker = raw[:1]
+        if len(raw) >= 2 and raw[0] == raw[-1] and raw[0] in '"\'':
+            raw = raw[1:-1]
         if key == 'name':
-            info['name'] = value
+            info['name'] = raw
         elif key == 'description':
-            info['description'] = value
-            info['block_scalar'] = raw[:1] in ('|', '>')
+            info['description'] = raw
+            if marker in ('|', '>'):
+                info['single_line'] = False
     return info
 
 
@@ -76,7 +83,7 @@ def validate_skills(skills):
             problems.append(f'{source.name}: frontmatter name "{name}" does not match folder "{source.name}"')
         if not 1 <= len(info['description']) <= 1024:
             problems.append(f'{source.name}: description must be 1-1024 characters')
-        if info['block_scalar']:
+        if not info['single_line']:
             problems.append(f'{source.name}: description must be a single line')
     return problems
 
@@ -110,8 +117,9 @@ def apply(repo, home, env, dry_run=False):
     if IMPORT not in lines:
         print(f'Append {IMPORT} to {claude_md}')
         if not dry_run:
+            lead = '\n' if lines else ''
             with claude_md.open('a', encoding='utf-8') as file:
-                file.write(f'\n{IMPORT}\n')
+                file.write(f'{lead}{IMPORT}\n')
     return 0
 
 
@@ -181,7 +189,6 @@ def main():
     except (OSError, ValueError) as error:
         print(f'skills2.0: {error}', file=sys.stderr)
         return 1
-    return 0
 
 
 if __name__ == '__main__':

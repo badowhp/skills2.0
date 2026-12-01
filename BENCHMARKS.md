@@ -2,7 +2,7 @@
 
 ## Routing
 
-Give a fresh session the four local skill descriptions. For each prompt, ask which skill it would load. Use `base agent` when none applies.
+Give a fresh session the local skill descriptions verbatim. For each prompt, ask which skill it would load. Use `base agent` when none applies.
 
 | Prompt | Expected owner |
 |--------|----------------|
@@ -13,11 +13,15 @@ Give a fresh session the four local skill descriptions. For each prompt, ask whi
 | Is this Jira ticket ready for an implementer? | ticket-quality |
 | Write the implementation for this Jira ticket. | base agent |
 
-Also use the six [skill-authoring prompts](skills/skill-authoring/references/triggers.md). Before the permission and wording edits on 2026-12-01, both sessions below selected the expected owner for all 12 prompts. The [earlier run](https://github.com/badowhp/skills2.0/blob/61d7532/BENCHMARKS.md) recorded eight matches with a different catalog that included `skill-curator`.
+Also use the six [skill-authoring prompts](skills/skill-authoring/references/triggers.md).
+
+**2026-12-01, beam-free, fresh session, descriptions only.** The current descriptions selected the expected owner for all 12 prompts. This run replaces the pre-edit claim below.
+
+**Pre-edit, 2026-12-01.** Before the permission and wording edits, two sessions also matched all 12 prompts. Those descriptions no longer exist, so treat that result as historical. The [earlier run](https://github.com/badowhp/skills2.0/blob/61d7532/BENCHMARKS.md) recorded eight matches with a different catalog that included `skill-curator`.
 
 ## Task answers
 
-Give two fresh sessions the same four descriptions and prompts. Give only the second session the skill bodies. Ask for answers of up to 60 words per task, with tools disabled. Award one point for each check in the right column. Keep the checks out of the prompts.
+Give two fresh sessions the same descriptions and prompts. Give only the second session the skill bodies. Ask for answers of up to 60 words per task, with tools disabled. Award one point for each check in the right column. Keep the checks out of the prompts.
 
 | Prompt | Two checks |
 |--------|------------|
