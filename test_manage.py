@@ -40,19 +40,30 @@ class ManagerTest(unittest.TestCase):
         manage.apply(self.repo, self.home, {})
         self.assertEqual((self.home / '.claude/AGENTS.md').resolve(), self.repo / 'GLOBAL.md')
         self.assertEqual((self.home / '.agents/skills/commit').resolve(), self.repo / 'skills/commit')
-        self.assertEqual(self.guide.read_text(), '@RTK.md\n\n@AGENTS.md\n')
+        self.assertEqual(self.guide.read_text(), '@RTK.md\n<!-- skills2.0 -->\n@AGENTS.md\n')
         manage.apply(self.repo, self.home, {})
-        self.assertEqual(self.guide.read_text(), '@RTK.md\n\n@AGENTS.md\n')
+        self.assertEqual(self.guide.read_text().count('@AGENTS.md'), 1)
         manage.remove(self.repo, self.home, {})
         self.assertEqual(self.guide.read_text(), '@RTK.md\n')
         self.assertFalse((self.home / '.claude/AGENTS.md').exists())
         self.assertFalse((self.home / '.agents/skills/commit').exists())
 
-    def test_remove_preserves_trailing_content_and_newlines(self):
-        self.guide.write_bytes(b'# mine\r\n\r\n@AGENTS.md\r\n\r\n')
+    def test_remove_preserves_unmarked_imports_even_without_install(self):
+        original = b'# mine\r\n\r\n@AGENTS.md\r\n\r\n'
+        self.guide.write_bytes(original)
+        manage.remove(self.repo, self.home, {})
+        self.assertEqual(self.guide.read_bytes(), original)
         manage.apply(self.repo, self.home, {})
         manage.remove(self.repo, self.home, {})
-        self.assertEqual(self.guide.read_bytes(), b'# mine\r\n\r\n')
+        self.assertEqual(self.guide.read_bytes(), original)
+
+    def test_remove_preserves_trailing_content_and_newlines(self):
+        self.guide.write_bytes(b'# mine\r\n')
+        manage.apply(self.repo, self.home, {})
+        with self.guide.open('ab') as file:
+            file.write(b'\r\n@AGENTS.md\r\n')
+        manage.remove(self.repo, self.home, {})
+        self.assertEqual(self.guide.read_bytes(), b'# mine\r\n\r\n@AGENTS.md\r\n')
 
     def test_refuses_symlinked_claude_md(self):
         target = self.home / 'canonical.md'
@@ -63,7 +74,47 @@ class ManagerTest(unittest.TestCase):
             manage.apply(self.repo, self.home, {})
         with self.assertRaisesRegex(ValueError, 'symlinked'):
             manage.remove(self.repo, self.home, {})
+        with self.assertRaisesRegex(ValueError, 'symlinked'):
+            manage.status(self.repo, self.home, {})
         self.assertEqual(target.read_text(), 'mine\n')
+
+    def test_bad_guide_aborts_before_link_changes(self):
+        link = self.home / '.codex/AGENTS.md'
+        self.guide.write_bytes(b'\xff')
+        with self.assertRaises(UnicodeDecodeError):
+            manage.apply(self.repo, self.home, {})
+        self.assertFalse(link.is_symlink())
+        self.guide.write_text('mine\n')
+        manage.apply(self.repo, self.home, {})
+        self.guide.write_bytes(b'\xff')
+        with self.assertRaises(UnicodeDecodeError):
+            manage.remove(self.repo, self.home, {})
+        self.assertTrue(link.is_symlink())
+
+    def test_import_gets_its_own_line_after_unterminated_spaces(self):
+        self.guide.write_text('mine\n  ')
+        manage.apply(self.repo, self.home, {})
+        manage.apply(self.repo, self.home, {})
+        self.assertEqual(self.guide.read_text().splitlines().count('@AGENTS.md'), 1)
+        manage.remove(self.repo, self.home, {})
+        self.assertEqual(self.guide.read_text(), 'mine\n  ')
+
+    def test_parent_file_blocks_preview_and_apply_before_any_link(self):
+        parent = self.home / '.agents/skills'
+        parent.parent.mkdir()
+        parent.write_text('occupied')
+        for dry in (True, False):
+            with self.assertRaisesRegex(ValueError, 'Occupied'):
+                manage.apply(self.repo, self.home, {}, dry_run=dry)
+            self.assertFalse((self.home / '.codex/AGENTS.md').is_symlink())
+
+    def test_removal_keeps_user_lines_separate(self):
+        self.guide.write_text('@first.md')
+        manage.apply(self.repo, self.home, {})
+        with self.guide.open('a') as file:
+            file.write('@second.md\n')
+        manage.remove(self.repo, self.home, {})
+        self.assertEqual(self.guide.read_text(), '@first.md\n@second.md\n')
 
     def test_relative_env_paths_anchor_to_home(self):
         links, _, _ = manage.targets(self.repo, self.home, {
@@ -104,12 +155,12 @@ class ManagerTest(unittest.TestCase):
     def test_creates_claude_md_without_leading_blank_line(self):
         self.guide.unlink()
         manage.apply(self.repo, self.home, {})
-        self.assertEqual(self.guide.read_text(), '@AGENTS.md\n')
+        self.assertEqual(self.guide.read_text(), '<!-- skills2.0 -->\n@AGENTS.md\n')
 
     def test_does_not_add_a_second_blank_line(self):
         self.guide.write_text('@RTK.md\n\n')
         manage.apply(self.repo, self.home, {})
-        self.assertEqual(self.guide.read_text(), '@RTK.md\n\n@AGENTS.md\n')
+        self.assertEqual(self.guide.read_text(), '@RTK.md\n\n<!-- skills2.0 -->\n@AGENTS.md\n')
 
     def test_dry_run_rejected_for_status(self):
         result = subprocess.run(

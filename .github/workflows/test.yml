@@ -3,6 +3,12 @@ name: tests
 on:
   push:
   pull_request:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Paste the reviewed preview ID to publish. Leave empty to preview.
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -11,9 +17,48 @@ jobs:
   unit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.12'
       - run: python3 -B manage.py apply --dry-run
       - run: python3 -B -m unittest -v
+
+  release:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: unit
+    runs-on: ubuntu-latest
+    concurrency: release-main
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '26.15.1'
+      - name: Check release inputs
+        env:
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          if [[ -n "$PUBLISH" && "${PUBLISH%%:*}" != "$GITHUB_SHA" ]]; then
+            echo "Preview a release from the current main commit first."
+            exit 1
+          fi
+          mkdir "$RUNNER_TEMP/release"
+          cd "$RUNNER_TEMP/release"
+          npm install --ignore-scripts --no-audit --no-fund semantic-release@26.0.3
+          test -s package-lock.json
+          preview="$GITHUB_SHA:$(sha256sum package-lock.json | cut -d' ' -f1)"
+          [[ -z "$PUBLISH" || "$PUBLISH" == "$preview" ]]
+          echo "PREVIEW_ID=$preview" >> "$GITHUB_ENV"
+      - run: |
+          "$RUNNER_TEMP/release/node_modules/.bin/semantic-release" --dry-run=${{ inputs.publish == '' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - if: inputs.publish == ''
+        run: 'echo "Preview ID: $PREVIEW_ID"'

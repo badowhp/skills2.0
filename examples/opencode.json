@@ -3,20 +3,23 @@
   "permissions": [
     { "action": "edit", "resource": "*", "effect": "ask" },
     { "action": "shell", "resource": "*", "effect": "ask" },
+    { "action": "external_directory", "resource": "*", "effect": "ask" },
+    { "action": "webfetch", "resource": "*", "effect": "ask" },
+    { "action": "websearch", "resource": "*", "effect": "ask" },
+    { "action": "gitlab_ro_*", "resource": "*", "effect": "ask" },
     { "action": "atlassian_ro_*", "resource": "*", "effect": "deny" },
-    { "action": "atlassian_ro_getAccessibleAtlassianResources", "resource": "*", "effect": "allow" },
-    { "action": "atlassian_ro_getJiraIssue", "resource": "*", "effect": "allow" },
-    { "action": "atlassian_ro_searchJiraIssuesUsingJql", "resource": "*", "effect": "allow" },
-    { "action": "atlassian_ro_getConfluenceContent", "resource": "*", "effect": "allow" },
-    { "action": "atlassian_ro_searchConfluence", "resource": "*", "effect": "allow" },
-    { "action": "atlassian_ro_executeWrite", "resource": "*", "effect": "deny" },
-    { "action": "atlassian_ro_executeDestructive", "resource": "*", "effect": "deny" }
+    { "action": "atlassian_ro_getAccessibleAtlassianResources", "resource": "*", "effect": "ask" },
+    { "action": "atlassian_ro_getJiraIssue", "resource": "*", "effect": "ask" },
+    { "action": "atlassian_ro_searchJiraIssuesUsingJql", "resource": "*", "effect": "ask" },
+    { "action": "atlassian_ro_getConfluenceContent", "resource": "*", "effect": "ask" },
+    { "action": "atlassian_ro_searchConfluence", "resource": "*", "effect": "ask" }
   ],
   "mcp": {
     "servers": {
       "gitlab_ro": {
         "type": "remote",
         "disabled": true,
+        "codemode": false,
         "oauth": false,
         "url": "https://gitlab.com/api/v4/mcp",
         "headers": {
@@ -27,6 +30,7 @@
       "atlassian_ro": {
         "type": "remote",
         "disabled": true,
+        "codemode": false,
         "url": "https://mcp.atlassian.com/v2/mcp",
         "oauth": {
           "scope": "read:jira:agent-interface search:jira:agent-interface read:confluence:agent-interface search:confluence:agent-interface"

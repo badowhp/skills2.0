@@ -7,6 +7,9 @@ import sys
 from pathlib import Path
 
 IMPORT = '@AGENTS.md'
+BLOCK = f'<!-- skills2.0 -->\n{IMPORT}\n'
+# Keep the separator we added distinguishable from a user's final newline.
+JOINED_BLOCK = f'\n<!-- skills2.0 joined -->\n{IMPORT}\n'
 FRONTMARK = '---'
 NAME = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*')
 
@@ -95,6 +98,18 @@ def active(dest, source):
     return dest.is_symlink() and dest.resolve() == source.resolve()
 
 
+def read_guide(path):
+    """Validate the Claude import file before changing any links."""
+    if path.is_symlink():
+        raise ValueError(f'Refusing symlinked {path}. Expected a regular file.')
+    if not path.exists():
+        return ''
+    if not path.is_file():
+        raise ValueError(f'Expected a regular file at {path}')
+    with path.open(encoding='utf-8', newline='') as file:
+        return file.read()
+
+
 def apply(repo, home, env, dry_run=False):
     links, claude_md, skills = targets(repo, home, env)
     problems = validate_skills(skills)
@@ -103,12 +118,15 @@ def apply(repo, home, env, dry_run=False):
         for problem in problems:
             print(f'  {problem}', file=sys.stderr)
         return 1
-    if claude_md.is_symlink():
-        raise ValueError(f'Refusing to edit symlinked {claude_md}; replace it with a regular file.')
-    occupied = [dest for dest, source in links
-                if not active(dest, source) and (dest.exists() or dest.is_symlink())]
-    if occupied:
-        raise ValueError(f'Occupied: {occupied[0]}. Move it aside first.')
+    guide = read_guide(claude_md)
+    for dest, source in links:
+        if not active(dest, source) and (dest.exists() or dest.is_symlink()):
+            raise ValueError(f'Occupied: {dest}. Move it aside first.')
+        for parent in dest.parents:
+            if parent.is_dir():
+                break
+            if parent.exists() or parent.is_symlink():
+                raise ValueError(f'Occupied: {parent}. Expected a directory.')
     for dest, source in links:
         if active(dest, source):
             continue
@@ -116,49 +134,42 @@ def apply(repo, home, env, dry_run=False):
         if not dry_run:
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.symlink_to(source)
-    lines = claude_md.read_text(encoding='utf-8').splitlines() if claude_md.exists() else []
-    if IMPORT not in lines:
+    if IMPORT not in guide.splitlines():
         print(f'Append {IMPORT} to {claude_md}')
         if not dry_run:
-            lead = '\n' if lines and lines[-1].strip() else ''
-            with claude_md.open('a', encoding='utf-8') as file:
-                file.write(f'{lead}{IMPORT}\n')
+            with claude_md.open('a', encoding='utf-8', newline='') as file:
+                file.write(JOINED_BLOCK if guide and not guide.endswith(('\r', '\n')) else BLOCK)
     return 0
 
 
 def remove(repo, home, env, dry_run=False):
-    links, claude_md, skills = targets(repo, home, env)
-    if claude_md.is_symlink():
-        raise ValueError(f'Refusing to edit symlinked {claude_md}; replace it with a regular file.')
+    links, claude_md, _ = targets(repo, home, env)
+    guide = read_guide(claude_md)
+    owned = active(claude_md.parent / 'AGENTS.md', repo / 'GLOBAL.md')
     for dest, source in links:
         if active(dest, source):
             print(f'Unlink {dest}')
             if not dry_run:
                 dest.unlink()
-    if claude_md.exists():
-        with claude_md.open(encoding='utf-8', newline='') as file:
-            lines = file.readlines()
-        if any(line.rstrip('\r\n') == IMPORT for line in lines):
-            print(f'Remove {IMPORT} from {claude_md}')
-            if not dry_run:
-                kept = []
-                for line in lines:
-                    if line.rstrip('\r\n') == IMPORT:
-                        if kept and not kept[-1].strip():
-                            kept.pop()  # drop the blank line apply inserted
-                        continue
-                    kept.append(line)
-                with claude_md.open('w', encoding='utf-8', newline='') as file:
-                    file.writelines(kept)
+    remaining = guide.replace(BLOCK, '', 1)
+    if JOINED_BLOCK in guide:
+        separator = '' if guide.endswith(JOINED_BLOCK) else '\n'
+        remaining = guide.replace(JOINED_BLOCK, separator, 1)
+    if owned and remaining != guide:
+        print(f'Remove {IMPORT} from {claude_md}')
+        if not dry_run:
+            with claude_md.open('w', encoding='utf-8', newline='') as file:
+                file.write(remaining)
     return 0
 
 
 def status(repo, home, env):
-    links, claude_md, skills = targets(repo, home, env)
+    links, claude_md, _ = targets(repo, home, env)
+    guide = read_guide(claude_md)
     for dest, source in links:
         if active(dest, source):
             print(f'Active: {dest}')
-    if claude_md.exists() and IMPORT in claude_md.read_text(encoding='utf-8').splitlines():
+    if IMPORT in guide.splitlines() and active(claude_md.parent / 'AGENTS.md', repo / 'GLOBAL.md'):
         print(f'Active: {IMPORT} in {claude_md}')
     return 0
 

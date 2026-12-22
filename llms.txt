@@ -15,3 +15,4 @@
 - [Simplify an implementation with Ponytail](skills/ponytail/SKILL.md)
 - [Assess whether a work ticket is ready](skills/ticket-quality/SKILL.md)
 - [Create or revise a local agent skill](skills/skill-authoring/SKILL.md)
+- [Verify a change, workflow node or repair loop](skills/verify-change/SKILL.md)

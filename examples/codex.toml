@@ -11,6 +11,7 @@ network_access = false
 enabled = false
 url = "https://gitlab.com/api/v4/mcp"
 bearer_token_env_var = "SKILLS2_GITLAB_MCP_TOKEN"
+enabled_tools = ["get_project", "get_work_item", "list_work_items", "get_merge_request", "list_merge_requests", "get_repository_file", "list_repository_tree"]
 http_headers = { "X-Gitlab-Enabled-Mcp-Server-Tools" = "get_project,get_work_item,list_work_items,get_merge_request,list_merge_requests,get_repository_file,list_repository_tree" }
 
 [mcp_servers.atlassian_ro]

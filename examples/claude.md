@@ -17,7 +17,7 @@ Merge into `~/.claude/settings.json`. Preserve existing deny rules. The read rul
 }
 ```
 
-Merge these servers into `.mcp.json` in a trusted work project when ready to connect. Claude asks for project server approval. Restart and check `/mcp`. If your client does not support pinning `oauth.scopes`, upgrade or leave Atlassian disconnected. Verify the grant and use the read/search tools listed in the README. The two executor denies supplement the OAuth scopes.
+Merge these servers into `.mcp.json` in a trusted work project only when ready to connect. Use a GitLab token limited to MCP Execute and project reads. Restart and check `/mcp`. Verify the [read-only scopes and tool list](../README.md#permissions-and-work-mcp) before use. If your client cannot pin `oauth.scopes`, leave Atlassian disconnected. The two executor denies supplement the OAuth scopes.
 
 ```json
 {
